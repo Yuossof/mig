@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 
 /* ------------------------------------------------------------------ */
 /*  Static content (AR / EN)                                          */
@@ -269,20 +270,34 @@ function RegisterInterestModal({ isOpen, onClose, language }: { isOpen: boolean;
 /* ------------------------------------------------------------------ */
 /*  Sections                                                           */
 /* ------------------------------------------------------------------ */
-
 function Hero({ language, onOpenModal }: { language: string; onOpenModal: () => void }) {
   return (
     <section className="gsap-hero-section relative h-[62vh] md:h-[78vh] min-h-[420px] w-full flex items-center justify-start overflow-hidden bg-[#0a0a0a]">
-      {/* signature mark: faint outline type in the background, tied to the exam this page sells */}
+      {/* Background image */}
+      <Image
+        src="/hero.jpeg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-center"
+      />
+
+      {/* signature mark: faint outline type in the background */}
       <span
         aria-hidden
-        className="gsap-hero-mark pointer-events-none select-none absolute -right-10 md:right-0 top-1/2 -translate-y-1/2 text-[28vw] md:text-[22vw] font-black text-transparent leading-none"
-        style={{ WebkitTextStroke: "1px rgba(255,255,255,0.08)" }}
+        className="gsap-hero-mark pointer-events-none select-none absolute -right-10 md:right-0 top-1/2 -translate-y-1/2 text-[28vw] md:text-[22vw] font-black text-transparent leading-none z-[1]"
+        style={{ WebkitTextStroke: "1px rgba(255,255,255,0.12)" }}
       >
         ÖSD
       </span>
+
+      {/* Dark overlay for readability over the photo */}
+      <div className="absolute inset-0 bg-black/60" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/70 to-[#0a0a0a]/40" />
+
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 md:px-8">
+        {/* الباقي زي ما هو بالظبط */}
         <div className="border-l-4 md:border-l-[6px] border-white rounded-r-sm pl-4 md:pl-7 py-2 max-w-3xl">
           <span className="gsap-fade uppercase tracking-[0.25em] md:tracking-[0.4em] text-[10px] md:text-xs font-bold mb-4 block text-gray-300">
             {t(content.hero.eyebrow, language)}
@@ -302,7 +317,6 @@ function Hero({ language, onOpenModal }: { language: string; onOpenModal: () => 
     </section>
   );
 }
-
 function StatsBar({ language }: { language: string }) {
   return (
     <section className="max-w-6xl mx-auto px-4 md:px-8 -mt-8 md:-mt-14 relative z-20 mb-10 md:mb-20">
