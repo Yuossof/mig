@@ -155,6 +155,9 @@ const content = {
     desc: { ar: "اترك بياناتك وسيتواصل معك فريقنا لتحديد أقرب موعد لبدء رحلتك.", en: "Leave your details and our team will contact you to schedule the start of your journey." },
     name: { ar: "الاسم *", en: "Name *" },
     phone: { ar: "رقم الهاتف *", en: "Phone *" },
+    serviceType: { ar: "نوع الخدمة *", en: "Service Type *" },
+    courseBooking: { ar: "حجز كورسات", en: "Course Booking" },
+    osdExam: { ar: "امتحان OSD", en: "OSD Exam" },
     submit: { ar: "إرسال", en: "Submit" },
     fillAll: { ar: "يرجى ملء جميع الحقول", en: "Please fill all fields" },
     error: { ar: "حدث خطأ", en: "An error occurred" },
@@ -182,29 +185,38 @@ const LanguageToggle = ({ language, onToggle }: { language: string; onToggle: ()
 );
 
 function RegisterInterestForm({ language, onSuccess }: { language: string; onSuccess: () => void }) {
-  const isArabic = language === "ar";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [serviceType, setServiceType] = useState<"COURSE_BOOKING" | "OSD_EXAM" | "">("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) {
+    if (!name.trim() || !phone.trim() || !serviceType) {
       setError(t(content.form.fillAll, language));
       return;
     }
     setError("");
     setSubmitting(true);
-    // Fully static page: no API call. Wire this button to whatever the
-    // real submission path ends up being (WhatsApp deep link, mailto,
-    // a form service, etc.) once that's decided.
-    setTimeout(() => {
-      setSubmitting(false);
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), phone: phone.trim(), serviceType }),
+      });
+      if (!res.ok) {
+        setError(t(content.form.error, language));
+        setSubmitting(false);
+        return;
+      }
       setDone(true);
       onSuccess();
-    }, 400);
+    } catch {
+      setError(t(content.form.networkError, language));
+      setSubmitting(false);
+    }
   };
 
   if (done)
@@ -236,6 +248,17 @@ function RegisterInterestForm({ language, onSuccess }: { language: string; onSuc
           placeholder={t(content.form.phone, language)}
           className="w-full p-3 md:p-3.5 bg-transparent border border-white/20 text-white outline-none focus:border-white transition-colors duration-300 rounded-md text-sm"
         />
+      </div>
+      <div>
+        <select
+          value={serviceType}
+          onChange={(e) => setServiceType(e.target.value as "COURSE_BOOKING" | "OSD_EXAM" | "")}
+          className="w-full p-3 md:p-3.5 bg-transparent border border-white/20 text-white outline-none focus:border-white transition-colors duration-300 rounded-md text-sm"
+        >
+          <option value="" disabled className="bg-[#0a0a0a] text-gray-500">{t(content.form.serviceType, language)}</option>
+          <option value="COURSE_BOOKING" className="bg-[#0a0a0a] text-white">{t(content.form.courseBooking, language)}</option>
+          <option value="OSD_EXAM" className="bg-[#0a0a0a] text-white">{t(content.form.osdExam, language)}</option>
+        </select>
       </div>
       <button
         type="submit"
@@ -613,7 +636,9 @@ export default function MigLandingPage({ initialLanguage = "ar" }: { initialLang
     >
       <nav className="sticky top-0 z-50 border-b border-white/20 bg-[#0a0a0a]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 md:h-20 flex justify-between items-center gap-4">
-          <span className="font-black text-sm md:text-xl tracking-[0.15em] uppercase text-white truncate">{t(content.brand, language)}</span>
+          <span className="font-black text-sm md:text-xl tracking-[0.15em] uppercase text-white truncate">
+            <Image src="/logo.jpeg" width={50} height={50}/>
+          </span>
           <div className="flex items-center gap-3 md:gap-5">
             <LanguageToggle language={language} onToggle={toggleLanguage} />
             <button
