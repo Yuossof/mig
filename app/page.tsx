@@ -637,7 +637,7 @@ export default function MigLandingPage({ initialLanguage = "ar" }: { initialLang
       <nav className="sticky top-0 z-50 border-b border-white/20 bg-[#0a0a0a]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-16 md:h-20 flex justify-between items-center gap-4">
           <span className="font-black text-sm md:text-xl tracking-[0.15em] uppercase text-white truncate">
-            <Image src="/logo.jpeg" width={50} height={50}/>
+            <Image src="/logo.jpeg" width={50} height={50} alt="MIG Logo"/>
           </span>
           <div className="flex items-center gap-3 md:gap-5">
             <LanguageToggle language={language} onToggle={toggleLanguage} />
